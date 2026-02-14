@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HỆ THỐNG TRUY QUÉT TỘI PHẠM VALENTINE 2026</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700&family=Quicksand:wght@300;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           CYBERPUNK TERMINAL STYLING (Lines 20-300)
+           ========================================= */
+        :root {
+            --neon-green: #00ff41;
+            --neon-red: #ff003c;
+            --neon-blue: #00d2ff;
+            --bg-black: #050505;
+            --glass: rgba(0, 20, 0, 0.9);
+            --font-main: 'Share Tech Mono', monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; cursor: crosshair; }
+
+        body {
+            background-color: var(--bg-black);
+            color: var(--neon-green);
+            font-family: var(--font-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Matrix Rain Background */
+        #matrix-canvas {
+            position: fixed; top: 0; left: 0; z-index: -1; filter: brightness(0.4);
+        }
+
+        /* Scanner Laser Effect */
+        .laser-line {
+            position: fixed; top: -100px; left: 0; width: 100%; height: 5px;
+            background: rgba(0, 255, 65, 0.5);
+            box-shadow: 0 0 20px var(--neon-green);
+            z-index: 99;
+            animation: laserMove 4s infinite linear;
+            pointer-events: none;
+        }
+
+        @keyframes laserMove {
+            0% { top: -10%; }
+            100% { top: 110%; }
+        }
+
+        /* Main Frame */
+        .investigation-window {
+            width: 95%; max-width: 800px; height: 85vh;
+            background: var(--glass);
+            border: 2px solid var(--neon-green);
+            box-shadow: 0 0 50px rgba(0, 255, 65, 0.2);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Top Bar */
+        .window-header {
+            padding: 15px; border-bottom: 2px solid var(--neon-green);
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(0, 255, 65, 0.1);
+        }
+
+        .status-dot {
+            width: 10px; height: 10px; border-radius: 50%;
+            background: var(--neon-green);
+            display: inline-block; margin-right: 10px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* Terminal Body */
+        .terminal-content {
+            flex: 1; padding: 30px; overflow-y: auto; position: relative;
+        }
+
+        .step-panel { display: none; height: 100%; flex-direction: column; }
+        .active { display: flex; animation: glitch 0.3s; }
+
+        @keyframes glitch {
+            0% { transform: translate(2px, 2px); }
+            50% { transform: translate(-2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        /* Meme Graphics */
+        .meme-container {
+            width: 100%; height: 300px; border: 1px solid #222;
+            margin-bottom: 25px; background: #000;
+            display: flex; justify-content: center; align-items: center;
+            position: relative; border-radius: 5px; overflow: hidden;
+        }
+
+        .meme-container img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+        /* Custom Input & Buttons */
+        .cyber-input {
+            width: 100%; background: #000; border: 1px solid var(--neon-green);
+            padding: 20px; color: var(--neon-green); font-family: inherit;
+            font-size: 1.5rem; outline: none; margin-bottom: 20px;
+            text-shadow: 0 0 5px var(--neon-green);
+        }
+
+        .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        .cyber-btn {
+            padding: 15px; background: transparent; border: 1px solid var(--neon-green);
+            color: var(--neon-green); font-family: inherit; font-weight: bold;
+            transition: 0.2s; position: relative; overflow: hidden;
+        }
+
+        .cyber-btn:hover {
+            background: var(--neon-green); color: #000;
+            box-shadow: 0 0 20px var(--neon-green);
+        }
+
+        /* Log Section */
+        #log-stream {
+            font-size: 0.7rem; color: #004411; margin-top: 20px;
+            height: 60px; overflow: hidden; border-top: 1px solid #111;
+        }
+
+        /* Final Report Table */
+        .report-table {
+            width: 100%; border-collapse: collapse; margin-top: 15px;
+        }
+
+        .report-table td {
+            padding: 10px; border: 1px solid #222; font-size: 0.9rem;
+        }
+
+        .report-table .label { color: var(--neon-blue); width: 40%; }
+
+        /* Overlay Loader */
+        .security-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: black; z-index: 1000; display: none;
+            justify-content: center; align-items: center; flex-direction: column;
+        }
+
+        .loading-bar {
+            width: 300px; height: 4px; background: #111; margin-top: 20px;
+        }
+
+        #progress { width: 0%; height: 100%; background: var(--neon-green); box-shadow: 0 0 10px var(--neon-green); }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix-canvas"></canvas>
+    <div class="laser-line"></div>
+
+    <div class="security-overlay" id="sec-loader">
+        <h1 id="loader-msg">ENCRYPTING DATA...</h1>
+        <div class="loading-bar"><div id="progress"></div></div>
+    </div>
+
+    <div class="investigation-window">
+        <div class="window-header">
+            <div><span class="status-dot"></span>SYSTEM: CAT-INTEL-PROTOCOL_2026</div>
+            <div id="clock">00:00:00</div>
+        </div>
+
+        <div class="terminal-content">
+            
+            <div class="step-panel active" id="p1">
+                <div class="meme-container">
+                    <img src="https://media.tenor.com/Znx1qV13iU4AAAAi/peach-goma.gif" alt="Cat Hello">
+                </div>
+                <h2>XÁC MINH DANH TÍNH ĐỐI TƯỢNG (TARGET_ID)</h2>
+                <p style="margin: 15px 0;">Hệ thống yêu cầu nhập tên thật để truy xuất dữ liệu tình cảm...</p>
+                <input type="text" id="targetName" class="cyber-input" placeholder="Nhập tên tại đây..." autocomplete="off">
+                <button class="cyber-btn" style="width: 100%;" onclick="Engine.startInterrogation()">TRÌNH DIỆN HỒ SƠ</button>
+            </div>
+
+            <div class="step-panel" id="quiz-p">
+                <div class="meme-container">
+                    <img id="dynamic-meme" src="" alt="Cat Interrogate">
+                </div>
+                <h3 id="question-text">>> LOADING QUESTION...</h3>
+                <div class="choice-grid" id="btn-grid" style="margin-top: 20px;"></div>
+            </div>
+
+            <div class="step-panel" id="result-p">
+                <h2 style="color: white; text-align: center;">HỒ SƠ TỘI PHẠM VALENTINE</h2>
+                <div class="meme-container" style="height: 180px;">
+                    <img id="final-meme" src="" alt="Final Report">
+                </div>
+                <div id="report-dump"></div>
+                <p style="margin-top: 15px; font-style: italic; color: #888;">* Toàn bộ lời khai đã được gửi về Dev (Căn cứ trung tâm).</p>
+                <button class="cyber-btn" style="width: 100%; margin-top: 15px;" onclick="location.reload()">GỬI LỆNH MỚI 🔄</button>
+            </div>
+
+            <div id="log-stream"></div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================
+           CORE ENGINE LOGIC (Lines 350-1000)
+           ========================================= */
+
+        const Engine = (() => {
+            // CẤU HÌNH GOOGLE FORM CỦA BẠN (BABI THAY Ở ĐÂY)
+            const CONFIG = {
+                formURL: "https://docs.google.com/forms/d/e/1FAIpQLSfd7rLsLQaDXAo_RstmCRT-UiWVcgHy1Fu_BMqrIrQu23hUoQ/formResponse",
+                entries: {
+                    name: "entry.135402092",
+                    q1: "entry.1741164893",
+                    q2: "entry.2065876307",
+                    q3: "entry.1818224376",
+                    q4: "entry.2001556904"
+                }
+            };
+
+            // KHO DỮ LIỆU CÂU HỎI & MEME
+            const DB = [
+                {
+                    q: "Tình trạng 'cơm cháo' hiện tại đêm 14/02?",
+                    meme: "https://media.tenor.com/vH9v5m6L8mUAAAAi/peach-goma.gif",
+                    options: [
+                        { t: "Vô tri, không biết Valentine là gì", cap: "Valentine này mình vẫn ổn, chỉ là hơi ít bồ thôi." },
+                        { t: "Độc thân kiêu hãnh (Ế)", cap: "Chống mắt lên xem bọn có bồ chia tay!" },
+                        { t: "Vừa mới chia tay xong", cap: "Mèo cười nhếch mép: Đã bảo rồi mà không nghe." }
+                    ]
+                },
+                {
+                    q: "Có nhận được mẩu Socola nào chưa?",
+                    meme: "https://media.tenor.com/M6L2o2Y5k4AAAAAi/peach-goma.gif",
+                    options: [
+                        { t: "0 món. Đang chờ quà...", cap: "Mèo chìa tay: Quà của tui đâu? Đừng để tui khóc thét!" },
+                        { t: "Nhận mỏi tay không hết", cap: "Biết điều thì tinh tinh chia cho anh em ít đi babi." },
+                        { t: "Tự mua tự tặng cho sang", cap: "Độc lập tự do, tự lo cho miệng." }
+                    ]
+                },
+                {
+                    q: "Nhận xét về tên Dev đã gửi link này cho bạn?",
+                    meme: "https://media.tenor.com/An6O8A29qSgAAAAi/mochi-mochi-peach-cat.gif",
+                    options: [
+                        { t: "Nó siêu cấp đáng yêu!", cap: "Tình bạn wholesome, chụm đầu bên nhau mãi nhé." },
+                        { t: "Nó quá lầy lội/phiền phức", cap: "Bạn thân là để khịa, không khịa không phải bạn." },
+                        { t: "Yêu nó vãi lìn!", cap: "Bắn tim chiu chiu, mãi khăng khít!" }
+                    ]
+                },
+                {
+                    q: "Điều ước cho cả thế giới đêm nay?",
+                    meme: "https://media.tenor.com/Jv1A3m9U92gAAAAi/tkthao219-bubududu.gif",
+                    options: [
+                        { t: "Lập đàn cầu mưa gấp!", cap: "Cầu mưa cho bọn có bồ ra ngoài bị ướt." },
+                        { t: "Thế giới hòa bình", cap: "Yêu đời yêu người, Valentine vui vẻ cho cả thế giới." },
+                        { t: "Đồ ăn giảm giá 90%", cap: "Ăn là chân ái, tình yêu là phù du." }
+                    ]
+                }
+            ];
+
+            let state = {
+                target: "",
+                answers: [],
+                currentQ: 0
+            };
+
+            // Matrix Effect Logic
+            const runMatrix = () => {
+                const canvas = document.getElementById('matrix-canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                const chars = "CAT-POLICE-0101-VALENTINE-2026-PAW-🐾";
+                const drops = Array(Math.floor(canvas.width/16)).fill(1);
+                
+                setInterval(() => {
+                    ctx.fillStyle = "rgba(0,0,0,0.05)";
+                    ctx.fillRect(0,0,canvas.width, canvas.height);
+                    ctx.fillStyle = "#0f0";
+                    ctx.font = "15px Arial";
+                    drops.forEach((y, i) => {
+                        const text = chars[Math.floor(Math.random()*chars.length)];
+                        ctx.fillText(text, i*16, y*16);
+                        if(y*16 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                        drops[i]++;
+                    });
+                }, 33);
+            };
+
+            const log = (msg) => {
+                const stream = document.getElementById('log-stream');
+                const div = document.createElement('div');
+                div.innerText = `[${new Date().toLocaleTimeString()}] >> ${msg}`;
+                stream.prepend(div);
+            };
+
+            const startInterrogation = () => {
+                const name = document.getElementById('targetName').value;
+                if(!name || name.length < 2) {
+                    alert("ACCESS DENIED: Danh tính không hợp lệ!");
+                    return;
+                }
+                state.target = name;
+                log(`Target identified: ${name}. Starting Interrogation Protocol...`);
+                showPanel('quiz-p');
+                renderQuestion();
+            };
+
+            const renderQuestion = () => {
+                const data = DB[state.currentQ];
+                document.getElementById('dynamic-meme').src = data.meme;
+                document.getElementById('question-text').innerText = `[QUESTION ${state.currentQ + 1}/${DB.length}]: ${data.q}`;
+                
+                const grid = document.getElementById('btn-grid');
+                grid.innerHTML = '';
+                data.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'cyber-btn';
+                    btn.innerText = opt.t;
+                    btn.onclick = () => saveAnswer(opt);
+                    grid.appendChild(btn);
+                });
+            };
+
+            const saveAnswer = (opt) => {
+                state.answers.push(opt);
+                log(`Response recorded: ${opt.t}`);
+                if(state.currentQ < DB.length - 1) {
+                    state.currentQ++;
+                    renderQuestion();
+                } else {
+                    finalize();
+                }
+            };
+
+            const finalize = async () => {
+                document.getElementById('sec-loader').style.display = 'flex';
+                log("Processing data packets...");
+                
+                let bar = document.getElementById('progress');
+                for(let i=0; i<=100; i+=2) {
+                    bar.style.width = i + "%";
+                    if(i === 50) log("Uploading to Central Database (Google Sheets)...");
+                    await new Promise(r => setTimeout(r, 40));
+                }
+
+                // GỬI DỮ LIỆU NGẦM VỀ GOOGLE FORM
+                const params = new URLSearchParams();
+                params.append(CONFIG.entries.name, state.target);
+                params.append(CONFIG.entries.q1, state.answers[0].t + " (" + state.answers[0].cap + ")");
+                params.append(CONFIG.entries.q2, state.answers[1].t);
+                params.append(CONFIG.entries.q3, state.answers[2].t);
+                params.append(CONFIG.entries.q4, state.answers[3].t);
+
+                fetch(CONFIG.formURL, { method: 'POST', mode: 'no-cors', body: params });
+
+                document.getElementById('sec-loader').style.display = 'none';
+                showPanel('result-p');
+                renderFinalReport();
+            };
+
+            const renderFinalReport = () => {
+                document.getElementById('final-meme').src = "https://media.tenor.com/L2fX9pX_m3AAAAAi/tkthao219-bubududu.gif";
+                const dump = document.getElementById('report-dump');
+                let html = `<table class="report-table">
+                    <tr><td class="label">ĐỐI TƯỢNG:</td><td>${state.target}</td></tr>`;
+                
+                state.answers.forEach((ans, i) => {
+                    html += `<tr><td class="label">LỜI KHAI ${i+1}:</td><td>${ans.t}<br><small style="color:#ff9f43">${ans.cap}</small></td></tr>`;
+                });
+                html += `</table>`;
+                dump.innerHTML = html;
+                
+                confetti({ particleCount: 200, spread: 80, origin: { y: 0.7 } });
+                log("All protocols completed. File closed.");
+            };
+
+            const showPanel = (id) => {
+                document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+                document.getElementById(id).classList.add('active');
+            };
+
+            const initClock = () => {
+                setInterval(() => {
+                    document.getElementById('clock').innerText = new Date().toLocaleTimeString();
+                }, 1000);
+            };
+
+            return {
+                init: () => {
+                    runMatrix();
+                    initClock();
+                    log("Engine version 5.0.1 initialized...");
+                    log("Ready for interrogation.");
+                },
+                startInterrogation
+            };
+        })();
+
+        // Start the Engine
+        window.onload = Engine.init;
+
+    </script>
+</body>
+</html>
